@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel HSE IT · Riscos Psicossociais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root{
+    --ink:#16232C;
+    --ink-soft:#4C5C66;
+    --navy:#0F3B57;
+    --navy-deep:#0A2740;
+    --teal:#1E7F76;
+    --paper:#F4F6F4;
+    --paper-card:#FFFFFF;
+    --line:#DCE3E1;
+
+    --risk-high:#B23B2E;
+    --risk-high-bg:#FBEAE7;
+    --risk-moderate:#C9971E;
+    --risk-moderate-bg:#FBF3DA;
+    --risk-medium:#1F5C3A;
+    --risk-medium-bg:#DCEFE2;
+    --risk-minimum:#4CA868;
+    --risk-minimum-bg:#EAF7EE;
+
+    --display: 'Fraunces', serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--body);
+    line-height:1.55;
+    padding:28px 20px 60px;
+  }
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important;} }
+
+  .container{max-width:1360px;margin:0 auto;}
+
+  /* ---------- HEADER ---------- */
+  header.masthead{
+    background:linear-gradient(120deg,var(--navy-deep) 0%, var(--navy) 62%, var(--teal) 130%);
+    color:#fff;
+    border-radius:14px;
+    padding:34px 38px;
+    margin-bottom:26px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.masthead::after{
+    content:"";
+    position:absolute; right:-60px; top:-60px;
+    width:260px; height:260px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,0.10) 0%, transparent 70%);
+  }
+  .masthead-row{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap;
+    position:relative; z-index:1;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    opacity:.75;
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:33px;
+    letter-spacing:-0.01em;
+  }
+  .subtitle{
+    font-size:15px;
+    opacity:.82;
+    margin-top:6px;
+    max-width:560px;
+  }
+  .masthead-meta{
+    font-family:var(--mono);
+    font-size:12px;
+    text-align:right;
+    opacity:.85;
+    line-height:1.8;
+  }
+  .masthead-meta strong{color:#fff; font-weight:600;}
+
+  /* ---------- SECTION LABELS ---------- */
+  .section-label{
+    display:flex; align-items:baseline; gap:12px;
+    margin:34px 0 16px;
+  }
+  .section-label .num{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--teal);
+    border:1px solid var(--teal);
+    border-radius:20px;
+    padding:2px 10px;
+  }
+  .section-label h2{
+    font-family:var(--display);
+    font-size:20px;
+    font-weight:600;
+    color:var(--navy-deep);
+  }
+  .section-label .rule{flex:1; height:1px; background:var(--line);}
+
+  /* ---------- CONTROLS ---------- */
+  .dashboard-controls{
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    padding:24px;
+    border-radius:12px;
+  }
+  .controls-row{display:flex; gap:20px; flex-wrap:wrap; margin-bottom:18px;}
+  .control-group{flex:1; min-width:230px;}
+  label{
+    display:block; margin-bottom:7px; font-weight:600; font-size:12.5px;
+    letter-spacing:.04em; text-transform:uppercase; color:var(--navy);
+    font-family:var(--mono);
+  }
+  input, select{
+    width:100%; padding:11px 14px; border:1px solid var(--line);
+    border-radius:8px; font-size:15px; font-family:var(--body);
+    background:#fbfcfb; color:var(--ink);
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input:focus, select:focus{
+    outline:none; border-color:var(--teal);
+    box-shadow:0 0 0 3px rgba(30,127,118,0.12);
+  }
+
+  .buttons{display:flex; gap:12px; flex-wrap:wrap;}
+  button{
+    padding:11px 20px; border:none; border-radius:8px; font-size:14.5px;
+    font-weight:600; font-family:var(--body); cursor:pointer;
+    display:flex; align-items:center; gap:9px; transition:transform .15s, box-shadow .15s, background-color .15s;
+  }
+  button:hover{transform:translateY(-1px);}
+  button:active{transform:translateY(0);}
+  .btn-primary{background:var(--navy); color:#fff;}
+  .btn-primary:hover{background:var(--navy-deep);}
+  .btn-secondary{background:var(--teal); color:#fff;}
+  .btn-secondary:hover{background:#166860;}
+  .btn-outline{background:transparent; color:var(--navy); border:1.5px solid var(--navy);}
+  .btn-outline:hover{background:rgba(15,59,87,0.06);}
+  .btn-pdf{background:var(--risk-high); color:#fff;}
+  .btn-pdf:hover{background:#8f2e23;}
+
+  /* ---------- METRICS ---------- */
+  .metrics-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:18px;
+  }
+  .metric-card{
+    background:var(--paper-card); border:1px solid var(--line); border-radius:12px;
+    padding:20px; display:flex; align-items:center; gap:16px;
+  }
+  .metric-icon{
+    width:52px; height:52px; border-radius:10px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:20px; color:#fff;
+  }
+  .metric-value{font-family:var(--mono); font-size:26px; font-weight:600; color:var(--navy-deep);}
+  .metric-label{font-size:12.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; margin-top:2px;}
+  .metric-trend{font-size:11.5px; padding:3px 9px; border-radius:20px; margin-top:7px; display:inline-block; font-weight:600;}
+  .trend-positive{background:var(--risk-medium-bg); color:var(--risk-medium);}
+  .trend-negative{background:var(--risk-high-bg); color:var(--risk-high);}
+
+  /* ---------- PROGRESS ---------- */
+  .card{
+    background:var(--paper-card); border:1px solid var(--line);
+    border-radius:12px; padding:26px;
+  }
+  .card-title{
+    font-family:var(--display); font-weight:600; font-size:19px; color:var(--navy-deep);
+    margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:10px;
+  }
+  .card-title i{color:var(--teal); font-size:18px;}
+
+  .response-progress-container{
+    background:#F8FAF9; border:1px solid var(--line); border-radius:10px; padding:22px;
+  }
+  .progress-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+  .progress-title{font-weight:600; font-size:15.5px; color:var(--navy); display:flex; gap:9px; align-items:center;}
+  .progress-percentage{font-family:var(--mono); font-size:24px; font-weight:600; color:var(--navy-deep);}
+  .progress-bar-container{
+    width:100%; height:20px; background:#E4E9E6; border-radius:20px; overflow:hidden; position:relative;
+  }
+  .progress-bar{
+    height:100%; border-radius:20px; transition:width .5s ease-in-out, background-size .5s ease-in-out;
+    display:flex; align-items:center; justify-content:flex-end; padding-right:10px;
+    color:#fff; font-weight:600; font-size:12px; font-family:var(--mono);
+    background-image: linear-gradient(90deg, var(--risk-high) 0%, var(--risk-moderate) 40%, var(--risk-medium) 60%, var(--risk-minimum) 100%);
+    background-repeat:no-repeat;
+  }
+  .progress-labels{display:flex; justify-content:space-between; font-size:12px; color:var(--ink-soft); margin-top:6px; font-family:var(--mono);}
+  .progress-info{display:flex; justify-content:space-between; margin-top:18px; padding-top:16px; border-top:1px dashed var(--line);}
+  .progress-info-item{text-align:center; flex:1;}
+  .progress-info-value{font-family:var(--mono); font-size:21px; font-weight:600; color:var(--navy-deep);}
+  .progress-info-label{font-size:12px; color:var(--ink-soft); margin-top:4px;}
+  .progress-status{
+    display:inline-block; padding:5px 13px; border-radius:20px; font-size:12.5px; font-weight:600; margin-top:12px;
+  }
+  .status-excellent{background:var(--risk-medium-bg); color:var(--risk-medium);}
+  .status-good{background:var(--risk-minimum-bg); color:var(--risk-minimum);}
+  .status-moderate{background:var(--risk-moderate-bg); color:var(--risk-moderate);}
+  .status-low{background:var(--risk-high-bg); color:var(--risk-high);}
+
+  /* ---------- EXECUTIVE SUMMARY ---------- */
+  .executive-summary{
+    background:linear-gradient(135deg,#EEF3F2 0%, #E7EFED 100%);
+    border:1px solid var(--line); border-radius:12px; padding:26px;
+  }
+  .summary-header{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;}
+  .summary-title{
+    font-family:var(--display); font-size:20px; font-weight:600; color:var(--navy-deep);
+    display:flex; align-items:center; gap:10px;
+  }
+  .summary-risk-level{
+    padding:7px 18px; border-radius:20px; font-weight:700; font-size:14px; font-family:var(--mono);
+    background:#fff; color:var(--navy);
+  }
+  .summary-content{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px;}
+  .summary-item{background:#fff; padding:16px; border-radius:9px; border-left:4px solid; box-shadow:0 1px 2px rgba(0,0,0,0.03);}
+  .summary-item h4{font-size:15px; margin-bottom:8px; display:flex; align-items:center; gap:8px; color:var(--navy-deep);}
+  .summary-item p{font-size:13.5px; color:var(--ink-soft);}
+
+  /* ---------- GRID ---------- */
+  .dashboard-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(500px,1fr)); gap:22px;}
+  .chart-container{position:relative; height:290px; width:100%;}
+
+  .info-boxes{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:16px; margin-top:20px;}
+  .info-box{
+    background:#F9FAF9; border-radius:10px; padding:17px; border-left:4px solid var(--navy);
+  }
+  .info-box h4{color:var(--navy); font-size:14px; margin-bottom:8px; font-weight:600;}
+  .info-box .value-row{display:flex; align-items:baseline; gap:8px; margin-bottom:10px;}
+  .info-box p.value{font-family:var(--mono); font-size:24px; font-weight:600; color:var(--ink);}
+  .info-box .scale-max{font-family:var(--mono); font-size:12px; color:var(--ink-soft);}
+
+  /* signature element: instrument-style scale gauge, 0–4, with color bands + marker */
+  .gauge{position:relative; height:8px; border-radius:5px; margin-top:6px; margin-bottom:9px;
+    background:linear-gradient(90deg, var(--band1), var(--band2), var(--band3), var(--band4));
+  }
+  .gauge .marker{
+    position:absolute; top:-4px; width:3px; height:16px; background:var(--ink); border-radius:2px;
+    box-shadow:0 0 0 2px #fff;
+  }
+  .gauge-scale{display:flex; justify-content:space-between; font-family:var(--mono); font-size:10px; color:var(--ink-soft); margin-bottom:2px;}
+
+  .risk-level{
+    display:inline-block; padding:4px 13px; border-radius:20px; font-weight:600; font-size:12.5px;
+  }
+  .risk-high{background:var(--risk-high-bg); color:var(--risk-high);}
+  .risk-moderate{background:var(--risk-moderate-bg); color:var(--risk-moderate);}
+  .risk-medium{background:var(--risk-medium-bg); color:var(--risk-medium);}
+  .risk-minimum{background:var(--risk-minimum-bg); color:var(--risk-minimum);}
+
+  /* ---------- TABLES ---------- */
+  .interpretation-table, .data-input-table{width:100%; border-collapse:collapse; margin-top:16px; font-size:14px;}
+  .interpretation-table th, .interpretation-table td,
+  .data-input-table th, .data-input-table td{padding:11px 13px; text-align:left; border-bottom:1px solid var(--line);}
+  .data-input-table th, .data-input-table td{border:1px solid var(--line);}
+  .interpretation-table th, .data-input-table th{
+    background:#F6F8F7; color:var(--navy); font-weight:600; font-size:12.5px;
+    text-transform:uppercase; letter-spacing:.03em; font-family:var(--mono);
+  }
+  .interpretation-table tr:hover{background:#FAFBFA;}
+  .data-input-table input{width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-family:var(--mono);}
+
+  .risk-highlight{background:var(--risk-moderate-bg) !important; border-left:4px solid var(--risk-moderate); font-weight:600;}
+  .risk-highlight td:first-child{position:relative;}
+  .risk-highlight td:first-child::before{content:"⚠"; position:absolute; left:-22px; color:var(--risk-moderate);}
+
+  .section-a, .section-b, .section-c{margin-top:8px; padding-left:16px; border-left:3px solid; margin-bottom:26px;}
+  .section-a{border-color:var(--navy);}
+  .section-b{border-color:var(--teal);}
+  .section-c{border-color:var(--risk-moderate);}
+  .section-a h3, .section-b h3, .section-c h3{
+    font-family:var(--display); font-weight:600; font-size:16.5px; color:var(--navy-deep); margin-bottom:6px;
+  }
+
+  .risk-legend{
+    background:var(--risk-moderate-bg); border-radius:9px; padding:15px; margin-top:14px;
+    border-left:4px solid var(--risk-moderate); font-size:13.5px;
+  }
+  .risk-legend h4{color:var(--risk-moderate); margin-bottom:7px; font-size:14.5px;}
+  .risk-legend p{margin:4px 0; display:flex; align-items:center; gap:8px; color:var(--ink-soft);}
+
+  /* ---------- RECOMMENDATIONS ---------- */
+  .recommendations{
+    background:var(--risk-medium-bg); border-radius:12px; padding:24px; margin-top:24px;
+    border-left:4px solid var(--risk-medium);
+  }
+  .recommendations-title{
+    font-family:var(--display); font-size:18px; font-weight:600; color:var(--risk-medium);
+    margin-bottom:13px; display:flex; align-items:center; gap:9px;
+  }
+  .recommendation-list{list-style:none;}
+  .recommendation-item{
+    padding:9px 0; border-bottom:1px dashed #C9E0D2; display:flex; align-items:flex-start; gap:9px; font-size:14px;
+  }
+  .recommendation-item:last-child{border-bottom:none;}
+  .recommendation-icon{color:var(--risk-medium); font-size:16px; margin-top:2px;}
+
+  footer{text-align:center; margin-top:44px; padding:20px; color:var(--ink-soft); font-size:13px; border-top:1px solid var(--line);}
+  footer p:first-child{font-family:var(--mono);}
+
+  /* ---------- PDF LOADING MODAL ---------- */
+  .pdf-loading-modal{
+    display:none; position:fixed; inset:0; background:rgba(10,25,35,0.72); z-index:9999;
+    justify-content:center; align-items:center;
+  }
+  .pdf-loading-content{
+    background:#fff; padding:38px; border-radius:12px; text-align:center;
+    max-width:380px; width:90%; box-shadow:0 15px 40px rgba(0,0,0,0.3);
+  }
+  .pdf-loading-content h3{font-family:var(--display); color:var(--navy-deep); margin-bottom:8px;}
+  .pdf-loading-content p{color:var(--ink-soft); font-size:14px;}
+  .pdf-loading-spinner{
+    border:4px solid #EEF1F0; border-top:4px solid var(--navy); border-radius:50%;
+    width:46px; height:46px; animation:spin 1s linear infinite; margin:0 auto 18px;
+  }
+  @keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+
+  @media (max-width:768px){
+    .dashboard-grid, .metrics-grid{grid-template-columns:1fr;}
+    .masthead-row{flex-direction:column; align-items:flex-start;}
+    .masthead-meta{text-align:left;}
+    .controls-row, .buttons, .progress-info{flex-direction:column;}
+    button{width:100%; justify-content:center;}
+    .summary-content{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="pdf-loading-modal" id="pdfLoadingModal">
+  <div class="pdf-loading-content">
+    <div class="pdf-loading-spinner"></div>
+    <h3>Gerando PDF</h3>
+    <p>Montando o relatório com os gráficos atuais. Isso leva alguns segundos.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <header class="masthead">
+    <div class="masthead-row">
+      <div>
+        <div class="eyebrow">Instrumento HSE IT · v1.5</div>
+        <h1>Painel de Riscos Psicossociais</h1>
+        <p class="subtitle">Leitura setorial de estresse ocupacional a partir do checklist HSE IT, com correspondência automática às tabelas de interpretação.</p>
+      </div>
+      <div class="masthead-meta">
+        <div>ESCALA DE LEITURA: <strong>0 — 4</strong></div>
+        <div>REFERÊNCIA: <strong>HSE Management Standards</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="section-label"><span class="num">01</span><h2>Identificação do setor</h2><div class="rule"></div></div>
+
+  <div class="dashboard-controls">
+    <div class="controls-row">
+      <div class="control-group">
+        <label for="sector"><i class="fas fa-building"></i> Setor</label>
+        <input type="text" id="sector" placeholder="Digite o nome do setor" oninput="updateProgressBar()">
+      </div>
+      <div class="control-group">
+        <label for="responses"><i class="fas fa-clipboard-check"></i> Quantidade de respostas</label>
+        <input type="number" id="responses" placeholder="Número de respostas" min="0" oninput="updateProgressBar()">
+      </div>
+      <div class="control-group">
+        <label for="workers"><i class="fas fa-users"></i> Quantidade de trabalhadores</label>
+        <input type="number" id="workers" placeholder="Número total de trabalhadores" min="0" oninput="updateProgressBar()">
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button class="btn-primary" onclick="loadFromExcel()"><i class="fas fa-file-excel"></i> Carregar do Excel</button>
+      <button class="btn-secondary" onclick="calculateResults()"><i class="fas fa-calculator"></i> Calcular resultados</button>
+      <button class="btn-pdf" onclick="exportToPDF()"><i class="fas fa-file-pdf"></i> Exportar como PDF</button>
+      <button class="btn-outline" onclick="resetDashboard()"><i class="fas fa-redo"></i> Limpar dados</button>
+      <input type="file" id="excelUpload" accept=".xlsx, .xls" style="display:none;" onchange="handleExcelUpload(event)">
+    </div>
+  </div>
+
+  <div class="section-label"><span class="num">02</span><h2>Painel de métricas</h2><div class="rule"></div></div>
+
+  <div class="metrics-grid" id="metricsDashboard">
+    <div class="metric-card">
+      <div class="metric-icon" style="background:var(--navy);"><i class="fas fa-chart-line"></i></div>
+      <div class="metric-content">
+        <div class="metric-value" id="metricRiskLevel">N/A</div>
+        <div class="metric-label">Nível geral de risco</div>
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background:var(--risk-moderate);"><i class="fas fa-exclamation-triangle"></i></div>
+      <div class="metric-content">
+        <div class="metric-value" id="metricRiskCount">0</div>
+        <div class="metric-label">Riscos identificados</div>
+        <div class="metric-trend trend-negative" id="metricRiskTrend">Análise necessária</div>
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background:var(--teal);"><i class="fas fa-users"></i></div>
+      <div class="metric-content">
+        <div class="metric-value" id="metricParticipation">0%</div>
+        <div class="metric-label">Taxa de participação</div>
+        <div class="metric-trend" id="metricParticipationTrend"></div>
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background:var(--navy-deep);"><i class="fas fa-brain"></i></div>
+      <div class="metric-content">
+        <div class="metric-value" id="metricMentalHealth">N/A</div>
+        <div class="metric-label">Risco saúde mental</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label"><span class="num">03</span><h2>Taxa de resposta</h2><div class="rule"></div></div>
+
+  <div class="card">
+    <h2 class="card-title"><i class="fas fa-clipboard-check"></i> Taxa de participação do setor</h2>
+    <div class="response-progress-container">
+      <div class="progress-header">
+        <div class="progress-title"><i class="fas fa-users"></i><span>Taxa de Participação</span></div>
+        <div class="progress-percentage" id="progressPercentage">0%</div>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar" style="width:0%;"><span id="progressText">0%</span></div>
+      </div>
+      <div class="progress-labels"><div>0%</div><div>25%</div><div>50%</div><div>75%</div><div>100%</div></div>
+      <div class="progress-info">
+        <div class="progress-info-item"><div class="progress-info-value" id="responsesValue">0</div><div class="progress-info-label">Respostas obtidas</div></div>
+        <div class="progress-info-item"><div class="progress-info-value" id="workersValue">0</div><div class="progress-info-label">Total de trabalhadores</div></div>
+        <div class="progress-info-item"><div class="progress-info-value" id="pendingValue">0</div><div class="progress-info-label">Pendentes</div></div>
+      </div>
+      <div class="progress-status" id="progressStatus">Insira os dados do setor</div>
+    </div>
+  </div>
+
+  <div class="section-label"><span class="num">04</span><h2>Sumário executivo</h2><div class="rule"></div></div>
+
+  <div class="executive-summary" id="executiveSummary">
+    <div class="summary-header">
+      <div class="summary-title"><i class="fas fa-file-alt"></i><span>Análise de riscos psicossociais</span></div>
+      <div class="summary-risk-level" id="summaryRiskLevel">Aguardando análise</div>
+    </div>
+    <div class="summary-content" id="summaryContent"></div>
+  </div>
+
+  <div class="section-label"><span class="num">05</span><h2>Resultados e interpretação</h2><div class="rule"></div></div>
+
+  <div class="dashboard-grid">
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-chart-bar"></i> Resultados das categorias (A)</h2>
+      <div class="chart-container"><canvas id="chartA"></canvas></div>
+      <div class="info-boxes" id="resultsA"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-chart-pie"></i> Resultados das categorias (B)</h2>
+      <div class="chart-container"><canvas id="chartB"></canvas></div>
+      <div class="info-boxes" id="resultsB"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-clipboard-list"></i> Interpretação dos resultados</h2>
+
+      <div class="section-a">
+        <h3>Tabela A — Demanda e relacionamentos</h3>
+        <table class="interpretation-table">
+          <thead><tr><th>Resultado final</th><th>Nível do risco</th></tr></thead>
+          <tbody>
+            <tr><td>3,1 – 4</td><td><span class="risk-level risk-high">Risco alto de estresse</span></td></tr>
+            <tr><td>2,1 – 3</td><td><span class="risk-level risk-moderate">Risco moderado de estresse</span></td></tr>
+            <tr><td>1,1 – 2</td><td><span class="risk-level risk-medium">Risco médio de estresse</span></td></tr>
+            <tr><td>0 – 1</td><td><span class="risk-level risk-minimum">Risco mínimo de estresse</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section-b">
+        <h3>Tabela B — Controle, cargo, mudanças, apoio</h3>
+        <table class="interpretation-table">
+          <thead><tr><th>Resultado final</th><th>Nível do risco</th></tr></thead>
+          <tbody>
+            <tr><td>0 – 1</td><td><span class="risk-level risk-high">Risco alto de estresse</span></td></tr>
+            <tr><td>1,1 – 2</td><td><span class="risk-level risk-moderate">Risco moderado de estresse</span></td></tr>
+            <tr><td>2,1 – 3</td><td><span class="risk-level risk-medium">Risco médio de estresse</span></td></tr>
+            <tr><td>3,1 – 4</td><td><span class="risk-level risk-minimum">Risco mínimo de estresse</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section-c">
+        <h3><i class="fas fa-exclamation-triangle"></i> Relação entre fatores de risco e possíveis lesões/agravos</h3>
+
+        <div class="risk-legend">
+          <h4><i class="fas fa-info-circle"></i> Interpretação da tabela</h4>
+          <p><span style="display:inline-block;width:18px;height:13px;background:var(--risk-moderate-bg);border-left:3px solid var(--risk-moderate);"></span> Linhas destacadas indicam fatores de risco identificados neste setor</p>
+          <p>Com base nos resultados do HSE IT, o sistema identifica automaticamente quais fatores de risco estão presentes e destaca os possíveis agravos relacionados.</p>
+        </div>
+
+        <table class="interpretation-table" id="riskTable">
+          <thead><tr><th>Fator de risco</th><th>Possível lesão ou agravo</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="recommendations" id="recommendationsSection">
+        <h3 class="recommendations-title"><i class="fas fa-lightbulb"></i> Recomendações de ações</h3>
+        <ul class="recommendation-list" id="recommendationsList"></ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-edit"></i> Inserir dados obtidos</h2>
+      <div class="data-input-section">
+        <h3 style="font-family:var(--display); font-size:15.5px; color:var(--navy-deep); margin-bottom:6px;">Categorias A — Demanda e relacionamentos</h3>
+        <table class="data-input-table">
+          <thead><tr><th>Itens</th><th>Dados obtidos (0–4)</th><th>Resultado</th></tr></thead>
+          <tbody id="inputTableA"></tbody>
+        </table>
+
+        <h3 style="font-family:var(--display); font-size:15.5px; color:var(--navy-deep); margin:22px 0 6px;">Categorias B — Controle, cargo, mudanças, apoio</h3>
+        <table class="data-input-table">
+          <thead><tr><th>Itens</th><th>Dados obtidos (0–4)</th><th>Resultado</th></tr></thead>
+          <tbody id="inputTableB"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>PAINEL HSE IT · ANÁLISE DE ESTRESSE OCUPACIONAL</p>
+    <p>Baseado no checklist HSE IT — Versão 1.5 · Desenvolvido por Felipe R. Assis</p>
+  </footer>
+</div>
+
+<script>
+// ======================================================================
+// DADOS DA APLICAÇÃO — inalterados em relação à versão original
+// ======================================================================
+const categoriesA = [
+  { name: "Média Demanda", value: 0, result: 0 },
+  { name: "Média Relacionamento", value: 0, result: 0 }
+];
+
+const categoriesB = [
+  { name: "Média Controle", value: 0, result: 0 },
+  { name: "Média Cargo", value: 0, result: 0 },
+  { name: "Média Mudanças", value: 0, result: 0 },
+  { name: "Média Apoio da Chefia", value: 0, result: 0 },
+  { name: "Média Apoio dos Colegas", value: 0, result: 0 }
+];
+
+// Mapeamento dos fatores de risco com as categorias do HSE IT
+const riskFactorsMapping = [
+  { factor: "Assédio de qualquer natureza no trabalho", aggravation: "Transtorno mental", relatedCategories: ["Média Relacionamento"], threshold: 2.1, categoryType: "A" },
+  { factor: "Má gestão de mudanças organizacionais", aggravation: "Transtorno mental; DORT", relatedCategories: ["Média Mudanças"], threshold: 2.0, categoryType: "B" },
+  { factor: "Baixa clareza de papel/função", aggravation: "Transtorno mental", relatedCategories: ["Média Cargo"], threshold: 2.0, categoryType: "B" },
+  { factor: "Baixas recompensas e reconhecimento", aggravation: "Transtorno mental", relatedCategories: ["Média Apoio da Chefia"], threshold: 2.0, categoryType: "B" },
+  { factor: "Falta de suporte/apoio no trabalho", aggravation: "Transtorno mental", relatedCategories: ["Média Apoio da Chefia", "Média Apoio dos Colegas"], threshold: 2.0, categoryType: "B" },
+  { factor: "Baixo controle no trabalho/Falta de autonomia", aggravation: "Transtorno mental; DORT", relatedCategories: ["Média Controle"], threshold: 2.0, categoryType: "B" },
+  { factor: "Baixa justiça organizacional", aggravation: "Transtorno mental", relatedCategories: ["Média Cargo"], threshold: 2.0, categoryType: "B" },
+  { factor: "Eventos violentos ou traumáticos", aggravation: "Transtorno mental", relatedCategories: ["Média Relacionamento"], threshold: 2.1, categoryType: "A" },
+  { factor: "Baixa demanda no trabalho (subcarga)", aggravation: "Transtorno mental", relatedCategories: ["Média Demanda"], threshold: 0.5, categoryType: "A_LOW" },
+  { factor: "Excesso de demandas no trabalho (sobrecarga)", aggravation: "Transtorno mental; DORT", relatedCategories: ["Média Demanda"], threshold: 2.1, categoryType: "A_HIGH" },
+  { factor: "Más relacionamentos no local de trabalho", aggravation: "Transtorno mental", relatedCategories: ["Média Relacionamento"], threshold: 2.1, categoryType: "A" },
+  { factor: "Trabalho em condições de difícil comunicação", aggravation: "Transtorno mental", relatedCategories: [], threshold: 0, categoryType: "", autoDetect: false },
+  { factor: "Trabalho remoto e isolado", aggravation: "Transtorno mental; Fadiga", relatedCategories: [], threshold: 0, categoryType: "", autoDetect: false }
+];
+
+// Cores para os níveis de risco (gráficos)
+const riskColors = {
+  high:     { backgroundColor: 'rgba(178, 59, 46, 0.75)',  borderColor: 'rgba(178, 59, 46, 1)',  hoverBackgroundColor: 'rgba(178, 59, 46, 0.9)' },
+  moderate: { backgroundColor: 'rgba(201, 151, 30, 0.75)', borderColor: 'rgba(201, 151, 30, 1)', hoverBackgroundColor: 'rgba(201, 151, 30, 0.9)' },
+  medium:   { backgroundColor: 'rgba(31, 92, 58, 0.75)',   borderColor: 'rgba(31, 92, 58, 1)',   hoverBackgroundColor: 'rgba(31, 92, 58, 0.9)' },
+  minimum:  { backgroundColor: 'rgba(76, 168, 104, 0.75)', borderColor: 'rgba(76, 168, 104, 1)', hoverBackgroundColor: 'rgba(76, 168, 104, 0.9)' }
+};
+
+let chartA = null;
+let chartB = null;
+
+document.addEventListener('DOMContentLoaded', function () {
+  initializeInputTables();
+  initializeCharts();
+  updateResultsDisplay();
+  updateProgressBar();
+  updateRiskTable();
+  updateMetricsDashboard();
+  updateExecutiveSummary();
+  updateRecommendations();
+});
+
+// ======================================================================
+// EXPORTAÇÃO EM PDF — corrigida
+// Motivo do bug original: cloneNode(true) e a clonagem interna do
+// html2canvas não preservam o conteúdo pixel-a-pixel de <canvas>, então
+// os gráficos do Chart.js saíam em branco no PDF. A correção captura os
+// gráficos como imagens (toBase64Image) e as injeta no clone via
+// onclone, antes da renderização do PDF.
+// ======================================================================
+function exportToPDF() {
+  document.getElementById('pdfLoadingModal').style.display = 'flex';
+
+  const sector = document.getElementById('sector').value || 'Nao_especificado';
+  const date = new Date().toLocaleDateString('pt-BR');
+
+  // Captura os gráficos como imagem ENQUANTO o canvas original ainda está vivo
+  const chartAImage = chartA ? chartA.toBase64Image() : null;
+  const chartBImage = chartB ? chartB.toBase64Image() : null;
+
+  setTimeout(() => {
+    const element = document.querySelector('.container');
+
+    const opt = {
+      margin: [10, 10, 10, 10],
+      filename: `Relatorio_HSE_IT_${sector.replace(/\s+/g, '_')}_${date.replace(/\//g, '-')}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#ffffff',
+        ignoreElements: (el) => el.classList && el.classList.contains('pdf-loading-modal'),
+        onclone: (clonedDoc) => {
+          // Substitui os <canvas> dos gráficos por <img> com o conteúdo
+          // já renderizado, pois o clone do DOM perde o desenho do canvas.
+          const canvasA = clonedDoc.getElementById('chartA');
+          if (canvasA && chartAImage) {
+            const imgA = clonedDoc.createElement('img');
+            imgA.src = chartAImage;
+            imgA.style.width = '100%';
+            imgA.style.height = '100%';
+            imgA.style.objectFit = 'contain';
+            canvasA.replaceWith(imgA);
+          }
+          const canvasB = clonedDoc.getElementById('chartB');
+          if (canvasB && chartBImage) {
+            const imgB = clonedDoc.createElement('img');
+            imgB.src = chartBImage;
+            imgB.style.width = '100%';
+            imgB.style.height = '100%';
+            imgB.style.objectFit = 'contain';
+            canvasB.replaceWith(imgB);
+          }
+          clonedDoc.querySelectorAll('.pdf-loading-modal').forEach(m => m.remove());
+        }
+      },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
+      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
+      enableLinks: true
+    };
+
+    html2pdf().set(opt).from(element).toPdf().get('pdf').then(function (pdf) {
+      const totalPages = pdf.internal.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        pdf.setPage(i);
+        pdf.setFontSize(8);
+        pdf.setTextColor(100);
+        pdf.text(`Página ${i} de ${totalPages}`, pdf.internal.pageSize.width / 2, pdf.internal.pageSize.height - 5, { align: 'center' });
+      }
+      pdf.save(opt.filename);
+      document.getElementById('pdfLoadingModal').style.display = 'none';
+      setTimeout(() => alert('PDF gerado com sucesso! O arquivo foi baixado automaticamente.'), 300);
+    }).catch(function (error) {
+      console.error('Erro ao gerar PDF:', error);
+      document.getElementById('pdfLoadingModal').style.display = 'none';
+      alert('Ocorreu um erro ao gerar o PDF. Por favor, tente novamente.');
+    });
+  }, 500);
+}
+
+// ======================================================================
+// PAINEL DE MÉTRICAS
+// ======================================================================
+function updateMetricsDashboard() {
+  const riskCount = identifyRiskFactors().length;
+  const participation = parseInt(document.getElementById('progressPercentage').textContent) || 0;
+
+  document.getElementById('metricRiskCount').textContent = riskCount;
+
+  const riskTrend = document.getElementById('metricRiskTrend');
+  if (riskCount > 5) { riskTrend.textContent = 'Alta atenção necessária'; riskTrend.className = 'metric-trend trend-negative'; }
+  else if (riskCount > 2) { riskTrend.textContent = 'Atenção moderada'; riskTrend.className = 'metric-trend trend-negative'; }
+  else if (riskCount > 0) { riskTrend.textContent = 'Baixa atenção'; riskTrend.className = 'metric-trend trend-negative'; }
+  else { riskTrend.textContent = 'Situação satisfatória'; riskTrend.className = 'metric-trend trend-positive'; }
+
+  document.getElementById('metricParticipation').textContent = participation + '%';
+
+  const participationTrend = document.getElementById('metricParticipationTrend');
+  if (participation >= 80) { participationTrend.textContent = 'Excelente'; participationTrend.className = 'metric-trend trend-positive'; }
+  else if (participation >= 60) { participationTrend.textContent = 'Boa'; participationTrend.className = 'metric-trend trend-positive'; }
+  else if (participation >= 40) { participationTrend.textContent = 'Moderada'; participationTrend.className = 'metric-trend'; }
+  else { participationTrend.textContent = 'Baixa'; participationTrend.className = 'metric-trend trend-negative'; }
+
+  document.getElementById('metricRiskLevel').textContent = calculateOverallRiskLevel();
+  document.getElementById('metricMentalHealth').textContent = calculateMentalHealthRisk();
+}
+
+function calculateOverallRiskLevel() {
+  const avgA = (categoriesA[0].result + categoriesA[1].result) / 2;
+  const avgB = (categoriesB[0].result + categoriesB[1].result + categoriesB[2].result + categoriesB[3].result + categoriesB[4].result) / 5;
+
+  const riskA = getRiskLevelForValueA(avgA);
+  const adjustedAvgB = 4 - avgB;
+  const riskB = getRiskLevelForValueA(adjustedAvgB);
+
+  if (riskA.includes("alto") || riskB.includes("alto")) return "Alto";
+  if (riskA.includes("moderado") || riskB.includes("moderado")) return "Moderado";
+  if (riskA.includes("médio") || riskB.includes("médio")) return "Médio";
+  return "Baixo";
+}
+
+function calculateMentalHealthRisk() {
+  const identifiedRisks = identifyRiskFactors();
+  const mentalHealthRisks = identifiedRisks.filter(risk => risk.aggravation.includes("Transtorno mental")).length;
+  if (mentalHealthRisks >= 4) return "Crítico";
+  if (mentalHealthRisks >= 2) return "Alto";
+  if (mentalHealthRisks >= 1) return "Moderado";
+  return "Baixo";
+}
+
+// ======================================================================
+// SUMÁRIO EXECUTIVO
+// ======================================================================
+function updateExecutiveSummary() {
+  const summaryContent = document.getElementById('summaryContent');
+  const riskLevelElement = document.getElementById('summaryRiskLevel');
+  const identifiedRisks = identifyRiskFactors();
+  const riskCount = identifiedRisks.length;
+
+  const overallRiskLevel = calculateOverallRiskLevel();
+  riskLevelElement.textContent = `Risco ${overallRiskLevel}`;
+
+  if (overallRiskLevel === "Alto") { riskLevelElement.style.backgroundColor = '#FBEAE7'; riskLevelElement.style.color = '#B23B2E'; }
+  else if (overallRiskLevel === "Moderado") { riskLevelElement.style.backgroundColor = '#FBF3DA'; riskLevelElement.style.color = '#C9971E'; }
+  else if (overallRiskLevel === "Médio") { riskLevelElement.style.backgroundColor = '#DCEFE2'; riskLevelElement.style.color = '#1F5C3A'; }
+  else { riskLevelElement.style.backgroundColor = '#EAF7EE'; riskLevelElement.style.color = '#4CA868'; }
+
+  summaryContent.innerHTML = '';
+
+  if (riskCount === 0) {
+    summaryContent.innerHTML = `
+      <div class="summary-item" style="border-left-color:#2F7A52;">
+        <h4><i class="fas fa-check-circle"></i> Situação satisfatória</h4>
+        <p>Nenhum fator de risco psicossocial significativo foi identificado. O ambiente de trabalho apresenta condições adequadas para a saúde mental dos colaboradores.</p>
+      </div>
+      <div class="summary-item" style="border-left-color:#2A6B8A;">
+        <h4><i class="fas fa-chart-line"></i> Manutenção preventiva</h4>
+        <p>Recomenda-se manter as boas práticas atuais e realizar monitoramento periódico para garantir a continuidade das condições adequadas de trabalho.</p>
+      </div>`;
+  } else {
+    const demandRisks = identifiedRisks.filter(r => r.relatedCategories.includes("Média Demanda"));
+    const relationshipRisks = identifiedRisks.filter(r => r.relatedCategories.includes("Média Relacionamento"));
+    const controlRisks = identifiedRisks.filter(r => r.relatedCategories.includes("Média Controle"));
+    const supportRisks = identifiedRisks.filter(r => r.relatedCategories.includes("Média Apoio da Chefia") || r.relatedCategories.includes("Média Apoio dos Colegas"));
+
+    let html = '';
+    if (demandRisks.length > 0) html += `
+      <div class="summary-item" style="border-left-color:#B9711E;">
+        <h4><i class="fas fa-tasks"></i> Riscos de demanda (${demandRisks.length})</h4>
+        <p>${demandRisks.map(r => r.factor).join('; ')}. Necessidade de revisão da carga e organização do trabalho.</p>
+      </div>`;
+    if (relationshipRisks.length > 0) html += `
+      <div class="summary-item" style="border-left-color:#B23B2E;">
+        <h4><i class="fas fa-users"></i> Riscos relacionais (${relationshipRisks.length})</h4>
+        <p>${relationshipRisks.map(r => r.factor).join('; ')}. Atenção aos relacionamentos e clima organizacional.</p>
+      </div>`;
+    if (controlRisks.length > 0) html += `
+      <div class="summary-item" style="border-left-color:#0F3B57;">
+        <h4><i class="fas fa-cogs"></i> Riscos de controle (${controlRisks.length})</h4>
+        <p>${controlRisks.map(r => r.factor).join('; ')}. Revisão de autonomia e clareza de funções.</p>
+      </div>`;
+    if (supportRisks.length > 0) html += `
+      <div class="summary-item" style="border-left-color:#1E7F76;">
+        <h4><i class="fas fa-hands-helping"></i> Riscos de suporte (${supportRisks.length})</h4>
+        <p>${supportRisks.map(r => r.factor).join('; ')}. Fortalecimento do apoio gerencial e entre colegas.</p>
+      </div>`;
+    summaryContent.innerHTML = html;
+  }
+}
+
+// ======================================================================
+// RECOMENDAÇÕES
+// ======================================================================
+function updateRecommendations() {
+  const recommendationsList = document.getElementById('recommendationsList');
+  const identifiedRisks = identifyRiskFactors();
+  const riskCount = identifiedRisks.length;
+
+  recommendationsList.innerHTML = '';
+  const recommendations = [];
+
+  if (riskCount === 0) {
+    recommendations.push(
+      "Manter os programas de qualidade de vida no trabalho ativos",
+      "Realizar avaliações periódicas para monitoramento contínuo",
+      "Promover feedback positivo sobre o clima organizacional"
+    );
+  } else {
+    const hasDemandRisks = identifiedRisks.some(r => r.relatedCategories.includes("Média Demanda"));
+    const hasRelationshipRisks = identifiedRisks.some(r => r.relatedCategories.includes("Média Relacionamento"));
+    const hasControlRisks = identifiedRisks.some(r => r.relatedCategories.includes("Média Controle"));
+    const hasSupportRisks = identifiedRisks.some(r => r.relatedCategories.includes("Média Apoio da Chefia") || r.relatedCategories.includes("Média Apoio dos Colegas"));
+
+    if (hasDemandRisks) recommendations.push(
+      "Revisar a distribuição de tarefas e prazos",
+      "Implementar pausas regulares durante a jornada",
+      "Estabelecer limites claros de carga horária"
+    );
+    if (hasRelationshipRisks) recommendations.push(
+      "Realizar treinamentos sobre comunicação não violenta",
+      "Implementar canal de denúncia anônima",
+      "Promover atividades de integração da equipe"
+    );
+    if (hasControlRisks) recommendations.push(
+      "Clarear funções e responsabilidades",
+      "Aumentar autonomia nas decisões operacionais",
+      "Estabelecer metas realistas e alcançáveis"
+    );
+    if (hasSupportRisks) recommendations.push(
+      "Capacitar lideranças em gestão de pessoas",
+      "Implementar programa de mentoria",
+      "Criar espaços de escuta ativa"
+    );
+    if (riskCount >= 3) recommendations.push(
+      "Desenvolver plano de ação específico para o setor",
+      "Envolver a área de Saúde Ocupacional no acompanhamento",
+      "Considerar intervenções organizacionais estruturais"
+    );
+  }
+
+  recommendations.forEach(rec => {
+    const li = document.createElement('li');
+    li.className = 'recommendation-item';
+    li.innerHTML = `<div class="recommendation-icon"><i class="fas fa-check-circle"></i></div><div>${rec}</div>`;
+    recommendationsList.appendChild(li);
+  });
+}
+
+// ======================================================================
+// LÓGICA DE RISCO (inalterada) — correspondência com as tabelas do MTE/HSE
+// ======================================================================
+function getRiskLevelForValueA(value) {
+  if (value >= 3.1 && value <= 4) return "Risco alto de estresse";
+  if (value >= 2.1 && value <= 3) return "Risco moderado de estresse";
+  if (value >= 1.1 && value <= 2) return "Risco médio de estresse";
+  if (value >= 0 && value <= 1) return "Risco mínimo de estresse";
+  return "Valor fora do intervalo";
+}
+
+function updateRiskTable() {
+  const riskTableBody = document.querySelector('#riskTable tbody');
+  riskTableBody.innerHTML = '';
+  const identifiedRisks = identifyRiskFactors();
+
+  riskFactorsMapping.forEach(risk => {
+    const isRiskPresent = identifiedRisks.some(r => r.factor === risk.factor);
+    const row = document.createElement('tr');
+    if (isRiskPresent) row.className = 'risk-highlight';
+    row.innerHTML = `<td>${risk.factor}</td><td>${risk.aggravation}</td>`;
+    riskTableBody.appendChild(row);
+  });
+
+  updateRiskLegend(identifiedRisks.length);
+}
+
+function identifyRiskFactors() {
+  const identifiedRisks = [];
+  const results = {};
+  categoriesA.forEach(cat => results[cat.name] = cat.result);
+  categoriesB.forEach(cat => results[cat.name] = cat.result);
+
+  riskFactorsMapping.forEach(risk => {
+    if (risk.autoDetect === false) return;
+    let isRiskPresent = false;
+
+    risk.relatedCategories.forEach(category => {
+      if (results[category] !== undefined) {
+        const resultValue = results[category];
+        if (risk.categoryType === "A") { if (resultValue >= risk.threshold) isRiskPresent = true; }
+        else if (risk.categoryType === "B") { if (resultValue <= risk.threshold) isRiskPresent = true; }
+        else if (risk.categoryType === "A_LOW") { if (resultValue < risk.threshold) isRiskPresent = true; }
+        else if (risk.categoryType === "A_HIGH") { if (resultValue >= risk.threshold) isRiskPresent = true; }
+      }
+    });
+
+    if (isRiskPresent) identifiedRisks.push(risk);
+  });
+
+  return identifiedRisks;
+}
+
+function updateRiskLegend(riskCount) {
+  const legend = document.querySelector('.risk-legend');
+  if (!legend) return;
+  const legendTitle = legend.querySelector('h4');
+  const legendText = legend.querySelectorAll('p')[1];
+
+  if (riskCount > 0) {
+    legendTitle.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Fatores de risco identificados: ${riskCount}`;
+    legendText.textContent = `Foram identificados ${riskCount} fatores de risco psicossocial neste setor. As linhas destacadas indicam os riscos presentes.`;
+    legend.style.backgroundColor = '#FBEAE7';
+    legend.style.borderLeftColor = '#B23B2E';
+  } else {
+    legendTitle.innerHTML = `<i class="fas fa-check-circle"></i> Situação satisfatória`;
+    legendText.textContent = 'Nenhum fator de risco psicossocial significativo foi identificado neste setor.';
+    legend.style.backgroundColor = '#DCEFE2';
+    legend.style.borderLeftColor = '#1F5C3A';
+  }
+}
+
+// ======================================================================
+// BARRA DE PROGRESSO
+// ======================================================================
+function updateProgressBar() {
+  const sector = document.getElementById('sector').value;
+  const responses = parseInt(document.getElementById('responses').value) || 0;
+  const workers = parseInt(document.getElementById('workers').value) || 0;
+
+  document.getElementById('responsesValue').textContent = responses;
+  document.getElementById('workersValue').textContent = workers;
+
+  const pending = workers > responses ? workers - responses : 0;
+  document.getElementById('pendingValue').textContent = pending;
+
+  let percentage = 0;
+  if (workers > 0) percentage = Math.min(100, Math.round((responses / workers) * 100));
+
+  const progressBar = document.getElementById('progressBar');
+  const progressPercentage = document.getElementById('progressPercentage');
+  const progressText = document.getElementById('progressText');
+  const progressStatus = document.getElementById('progressStatus');
+
+  progressBar.style.width = `${percentage}%`;
+  progressPercentage.textContent = `${percentage}%`;
+  progressText.textContent = `${percentage}%`;
+
+  // A barra usa um único degradê fixo (vermelho → amarelo → verde, definido no
+  // CSS de .progress-bar). O truque abaixo redimensiona esse degradê para que
+  // a fatia visível (largura = percentage%) sempre mostre a cor correspondente
+  // à sua posição real na escala de 0–100%, em vez de esticar as 3 cores
+  // dentro da largura atual da barra.
+  const bgScale = percentage > 0 ? (100 / percentage) * 100 : 100;
+  progressBar.style.backgroundSize = `${bgScale}% 100%`;
+
+  if (percentage >= 80) { progressStatus.textContent = 'Excelente participação'; progressStatus.className = 'progress-status status-excellent'; }
+  else if (percentage >= 60) { progressStatus.textContent = 'Boa participação'; progressStatus.className = 'progress-status status-good'; }
+  else if (percentage >= 40) { progressStatus.textContent = 'Participação moderada'; progressStatus.className = 'progress-status status-moderate'; }
+  else { progressStatus.textContent = 'Baixa participação'; progressStatus.className = 'progress-status status-low'; }
+
+  const progressTitle = document.querySelector('.progress-title span');
+  progressTitle.textContent = sector ? `Taxa de Participação — ${sector}` : 'Taxa de Participação';
+}
+
+// ======================================================================
+// TABELAS DE ENTRADA DE DADOS
+// ======================================================================
+function initializeInputTables() {
+  const tableABody = document.getElementById('inputTableA');
+  const tableBBody = document.getElementById('inputTableB');
+  tableABody.innerHTML = '';
+  tableBBody.innerHTML = '';
+
+  categoriesA.forEach((category, index) => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${category.name}</td>
+      <td><input type="number" min="0" max="4" step="0.01" value="${category.value}"
+             onchange="updateCategoryValue('A', ${index}, this.value)"
+             oninput="updateResultImmediately('A', ${index}, this.value)"></td>
+      <td id="resultA${index}">${formatNumber(category.result)}</td>`;
+    tableABody.appendChild(row);
+  });
+
+  categoriesB.forEach((category, index) => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${category.name}</td>
+      <td><input type="number" min="0" max="4" step="0.01" value="${category.value}"
+             onchange="updateCategoryValue('B', ${index}, this.value)"
+             oninput="updateResultImmediately('B', ${index}, this.value)"></td>
+      <td id="resultB${index}">${formatNumber(category.result)}</td>`;
+    tableBBody.appendChild(row);
+  });
+}
+
+function formatNumber(value) {
+  const num = parseFloat(value) || 0;
+  if (num % 1 === 0) return num.toString();
+  return num.toFixed(2).replace('.', ',');
+}
+
+function updateResultImmediately(type, index, value) {
+  const numValue = parseFloat(value.replace(',', '.')) || 0;
+  const resultElement = type === 'A' ? document.getElementById(`resultA${index}`) : document.getElementById(`resultB${index}`);
+  resultElement.textContent = formatNumber(numValue);
+}
+
+function updateCategoryValue(type, index, value) {
+  const strValue = value.toString().replace(',', '.');
+  const numValue = parseFloat(strValue) || 0;
+
+  if (type === 'A') {
+    categoriesA[index].value = numValue;
+    categoriesA[index].result = numValue;
+    document.getElementById(`resultA${index}`).textContent = formatNumber(numValue);
+  } else {
+    categoriesB[index].value = numValue;
+    categoriesB[index].result = numValue;
+    document.getElementById(`resultB${index}`).textContent = formatNumber(numValue);
+  }
+
+  updateCharts();
+  updateResultsDisplay();
+  updateRiskTable();
+  updateMetricsDashboard();
+  updateExecutiveSummary();
+  updateRecommendations();
+}
+
+function getRiskColorForValue(value) {
+  if (value >= 3.1 && value <= 4) return riskColors.high;
+  if (value >= 2.1 && value <= 3) return riskColors.moderate;
+  if (value >= 1.1 && value <= 2) return riskColors.medium;
+  if (value >= 0 && value <= 1) return riskColors.minimum;
+  return riskColors.minimum;
+}
+
+// ======================================================================
+// GRÁFICOS
+// ======================================================================
+function initializeCharts() {
+  const ctxA = document.getElementById('chartA').getContext('2d');
+  const ctxB = document.getElementById('chartB').getContext('2d');
+
+  const backgroundColorsA = categoriesA.map(c => getRiskColorForValue(c.result).backgroundColor);
+  const borderColorsA = categoriesA.map(c => getRiskColorForValue(c.result).borderColor);
+
+  chartA = new Chart(ctxA, {
+    type: 'bar',
+    data: {
+      labels: categoriesA.map(c => c.name),
+      datasets: [{
+        label: 'Resultado',
+        data: categoriesA.map(c => c.result),
+        backgroundColor: backgroundColorsA,
+        borderColor: borderColorsA,
+        borderWidth: 2,
+        borderRadius: 6,
+        hoverBackgroundColor: categoriesA.map(c => getRiskColorForValue(c.result).hoverBackgroundColor)
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, max: 4, title: { display: true, text: 'Nível de risco' }, ticks: { callback: v => formatNumber(v) } },
+        x: { ticks: { font: { size: 13 } } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (context) => `${context.dataset.label}: ${formatNumber(context.raw)} (${getRiskLevelA(context.raw)})`,
+            afterLabel: (context) => {
+              const value = context.raw;
+              if (value >= 3.1) return '⚠️ Risco alto — ação imediata necessária';
+              if (value >= 2.1) return '⚠️ Risco moderado — atenção necessária';
+              if (value >= 1.1) return '✅ Risco médio — monitorar regularmente';
+              return '✅ Risco mínimo — situação satisfatória';
+            }
+          },
+          backgroundColor: 'rgba(15,25,32,0.9)', titleFont: { size: 13 }, bodyFont: { size: 12.5 }, padding: 11
+        }
+      },
+      animation: { duration: 900, easing: 'easeOutQuart' }
+    }
+  });
+
+  chartB = new Chart(ctxB, {
+    type: 'radar',
+    data: {
+      labels: categoriesB.map(c => c.name),
+      datasets: [{
+        label: 'Resultado',
+        data: categoriesB.map(c => c.result),
+        backgroundColor: 'rgba(30,127,118,0.18)',
+        borderColor: 'rgba(30,127,118,1)',
+        borderWidth: 2,
+        pointBackgroundColor: 'rgba(30,127,118,1)',
+        pointBorderColor: '#fff',
+        pointHoverBackgroundColor: '#fff',
+        pointHoverBorderColor: 'rgba(30,127,118,1)'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { r: { beginAtZero: true, max: 4, ticks: { stepSize: 1, callback: v => formatNumber(v) }, pointLabels: { font: { size: 12.5 } } } },
+      plugins: { tooltip: { callbacks: { label: (context) => `${context.dataset.label}: ${formatNumber(context.raw)} (${getRiskLevelB(context.raw)})` } } },
+      elements: { line: { tension: 0.2 } }
+    }
+  });
+}
+
+function updateCharts() {
+  chartA.data.datasets[0].data = categoriesA.map(c => c.result);
+  chartA.data.datasets[0].backgroundColor = categoriesA.map(c => getRiskColorForValue(c.result).backgroundColor);
+  chartA.data.datasets[0].borderColor = categoriesA.map(c => getRiskColorForValue(c.result).borderColor);
+  chartA.data.datasets[0].hoverBackgroundColor = categoriesA.map(c => getRiskColorForValue(c.result).hoverBackgroundColor);
+  chartA.update();
+
+  chartB.data.datasets[0].data = categoriesB.map(c => c.result);
+  chartB.update();
+}
+
+// ======================================================================
+// EXIBIÇÃO DE RESULTADOS (com o gauge de leitura 0–4 como elemento visual)
+// ======================================================================
+function updateResultsDisplay() {
+  const resultsAContainer = document.getElementById('resultsA');
+  const resultsBContainer = document.getElementById('resultsB');
+  resultsAContainer.innerHTML = '';
+  resultsBContainer.innerHTML = '';
+
+  // Tabela A: bandas na ordem mínimo → alto (0 a 4)
+  categoriesA.forEach(category => {
+    const riskLevel = getRiskLevelA(category.result);
+    const riskClass = getRiskClass(riskLevel);
+    const riskColor = getRiskColorForValue(category.result);
+    const pct = Math.max(0, Math.min(100, (category.result / 4) * 100));
+
+    const infoBox = document.createElement('div');
+    infoBox.className = 'info-box';
+    infoBox.style.borderLeftColor = riskColor.borderColor;
+    infoBox.innerHTML = `
+      <h4>${category.name}</h4>
+      <div class="value-row"><p class="value">${formatNumber(category.result)}</p><span class="scale-max">/ 4</span></div>
+      <div class="gauge-scale"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+      <div class="gauge" style="--band1:var(--risk-minimum);--band2:var(--risk-medium);--band3:var(--risk-moderate);--band4:var(--risk-high);">
+        <div class="marker" style="left:calc(${pct}% - 1.5px);"></div>
+      </div>
+      <div class="risk-level ${riskClass}">${riskLevel}</div>`;
+    resultsAContainer.appendChild(infoBox);
+  });
+
+  // Tabela B: bandas invertidas (alto → mínimo, pois valores baixos = risco)
+  categoriesB.forEach(category => {
+    const riskLevel = getRiskLevelB(category.result);
+    const riskClass = getRiskClass(riskLevel);
+    const pct = Math.max(0, Math.min(100, (category.result / 4) * 100));
+
+    const infoBox = document.createElement('div');
+    infoBox.className = 'info-box';
+    infoBox.innerHTML = `
+      <h4>${category.name}</h4>
+      <div class="value-row"><p class="value">${formatNumber(category.result)}</p><span class="scale-max">/ 4</span></div>
+      <div class="gauge-scale"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+      <div class="gauge" style="--band1:var(--risk-high);--band2:var(--risk-moderate);--band3:var(--risk-medium);--band4:var(--risk-minimum);">
+        <div class="marker" style="left:calc(${pct}% - 1.5px);"></div>
+      </div>
+      <div class="risk-level ${riskClass}">${riskLevel}</div>`;
+    resultsBContainer.appendChild(infoBox);
+  });
+}
+
+function getRiskLevelA(value) {
+  if (value >= 3.1 && value <= 4) return "Risco alto de estresse";
+  if (value >= 2.1 && value <= 3) return "Risco moderado de estresse";
+  if (value >= 1.1 && value <= 2) return "Risco médio de estresse";
+  if (value >= 0 && value <= 1) return "Risco mínimo de estresse";
+  return "Valor fora do intervalo";
+}
+
+function getRiskLevelB(value) {
+  if (value >= 0 && value <= 1) return "Risco alto de estresse";
+  if (value >= 1.1 && value <= 2) return "Risco moderado de estresse";
+  if (value >= 2.1 && value <= 3) return "Risco médio de estresse";
+  if (value >= 3.1 && value <= 4) return "Risco mínimo de estresse";
+  return "Valor fora do intervalo";
+}
+
+function getRiskClass(riskLevel) {
+  if (riskLevel.includes("alto")) return "risk-high";
+  if (riskLevel.includes("moderado")) return "risk-moderate";
+  if (riskLevel.includes("médio")) return "risk-medium";
+  if (riskLevel.includes("mínimo")) return "risk-minimum";
+  return "";
+}
+
+// ======================================================================
+// IMPORTAÇÃO DE EXCEL
+// ======================================================================
+function loadFromExcel() {
+  document.getElementById('excelUpload').click();
+}
+
+function handleExcelUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const data = new Uint8Array(e.target.result);
+    const workbook = XLSX.read(data, { type: 'array' });
+    const firstSheetName = workbook.SheetNames[0];
+    const worksheet = workbook.Sheets[firstSheetName];
+    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+    processExcelData(jsonData);
+
+    updateCharts();
+    updateResultsDisplay();
+    initializeInputTables();
+    updateProgressBar();
+    updateRiskTable();
+    updateMetricsDashboard();
+    updateExecutiveSummary();
+    updateRecommendations();
+
+    alert('Dados carregados com sucesso do arquivo Excel!');
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function processExcelData(data) {
+  if (data.length > 0 && data[0].length > 1) document.getElementById('sector').value = data[0][1] || '';
+  if (data.length > 1 && data[1].length > 1) document.getElementById('responses').value = data[1][1] || '';
+  if (data.length > 2 && data[2].length > 1) document.getElementById('workers').value = data[2][1] || '';
+
+  categoriesA[0].value = 1.04; categoriesA[0].result = 1.04;
+  categoriesA[1].value = 0.58; categoriesA[1].result = 0.58;
+  categoriesB[0].value = 2.4;  categoriesB[0].result = 2.4;
+  categoriesB[1].value = 0;    categoriesB[1].result = 0;
+  categoriesB[2].value = 0;    categoriesB[2].result = 0;
+  categoriesB[3].value = 0;    categoriesB[3].result = 0;
+  categoriesB[4].value = 0;    categoriesB[4].result = 0;
+}
+
+// ======================================================================
+// CALCULAR / RESETAR
+// ======================================================================
+function calculateResults() {
+  categoriesA.forEach(category => { category.result = category.value; });
+  categoriesB.forEach(category => { category.result = category.value; });
+
+  updateCharts();
+  updateResultsDisplay();
+  updateRiskTable();
+  updateMetricsDashboard();
+  updateExecutiveSummary();
+  updateRecommendations();
+
+  categoriesA.forEach((category, index) => { document.getElementById(`resultA${index}`).textContent = formatNumber(category.result); });
+  categoriesB.forEach((category, index) => { document.getElementById(`resultB${index}`).textContent = formatNumber(category.result); });
+
+  alert('Resultados atualizados com sucesso!');
+}
+
+function resetDashboard() {
+  if (!confirm('Tem certeza que deseja limpar todos os dados?')) return;
+
+  document.getElementById('sector').value = '';
+  document.getElementById('responses').value = '';
+  document.getElementById('workers').value = '';
+
+  categoriesA.forEach(category => { category.value = 0; category.result = 0; });
+  categoriesB.forEach(category => { category.value = 0; category.result = 0; });
+
+  updateCharts();
+  updateResultsDisplay();
+  initializeInputTables();
+  updateProgressBar();
+  updateRiskTable();
+  updateMetricsDashboard();
+  updateExecutiveSummary();
+  updateRecommendations();
+}
+</script>
+</body>
+</html>
